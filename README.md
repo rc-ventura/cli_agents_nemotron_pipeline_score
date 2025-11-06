@@ -1,8 +1,8 @@
 # CLI Agents Nemotron Pipeline Score
 
-Agente CLI interativo com memória conversacional usando LangGraph e Nemotron.
+Interactive CLI agent with conversational memory using LangGraph and Nemotron.
 
-## Estrutura do Projeto
+## Project Structure
 
 ```
 cli_agents_nemotron_pipeline_score/
@@ -11,46 +11,46 @@ cli_agents_nemotron_pipeline_score/
 ├── requirements.txt           # Dependências pip
 └── src/
     ├── agent/
-    │   └── config.py         # Configuração do agente (LLM, comandos permitidos, prompts)
+    │   └── config.py          # Agent configuration (LLM, allowed commands, prompts)
     ├── core/
-    │   └── bash.py           # Executor de comandos bash com validação
+    │   └── bash.py            # Bash command executor with validation
     ├── llm/
-    │   └── client.py         # Factory para ChatOpenAI
+    │   └── client.py          # Chat model factory
     └── tools/
-        ├── bash_tool.py      # Schema da tool bash
-        └── confirming_bash.py # Wrapper que pede confirmação antes de executar
+        ├── bash_tool.py       # Bash tool schema/factory
+        └── confirming_bash.py # Wrapper that asks for confirmation before executing
 ```
 
-## Instalação
+## Installation
 
 ```bash
-# Criar ambiente conda
+# Create conda environment
 conda env create -f environment.yml
 conda activate cli-nemotron
 
-# Ou instalar via pip
+# Or install via pip
 pip install -r requirements.txt
 ```
 
-## Configuração
+## Configuration
 
-Crie um arquivo `.env` na raiz do projeto:
+Create a `.env` file at the project root:
 
 ```env
 NVIDIA_API_KEY=your_nvidia_api_key_here
 ```
 
-## Execução
+## Execution
 
 ```bash
 python main.py
 ```
 
-## Gerenciamento de Memória (LangGraph)
+## Memory Management (LangGraph)
 
-### Como funciona
+### How it works
 
-O projeto usa **LangGraph 1.x** com grafo baseado em nós e `MemorySaver`:
+The project uses **LangGraph** with `MemorySaver` to persist conversations:
 
 ```python
 from typing import Annotated, TypedDict
@@ -87,47 +87,47 @@ thread_config = {"configurable": {"thread_id": "cli-session"}}
 result = agent.invoke({"messages": [("user", user_input)]}, config=thread_config)
 ```
 
-### Benefícios
+### Benefits
 
-- **Persistência automática**: Cada interação é salva no checkpointer
-- **Contexto conversacional**: O agente lembra de mensagens anteriores
-- **Isolamento por thread**: Diferentes `thread_id` mantêm conversas separadas
-- **Replay e debugging**: Possível inspecionar histórico de estados
+- **Automatic persistence**: Each interaction is saved in the checkpointer
+- **Conversational context**: The agent remembers previous messages
+- **Thread isolation**: Different `thread_id`s keep conversations separate
+- **Replay & debugging**: Inspect state history if needed
 
-### Alternativas de Checkpointer
+### Checkpointer Alternatives
 
-#### 1. MemorySaver (atual - em memória)
+#### 1. MemorySaver (current - in memory)
 ```python
 from langgraph.checkpoint.memory import MemorySaver
 memory = MemorySaver()
 ```
-- **Prós**: Rápido, sem dependências externas
-- **Contras**: Perde dados ao reiniciar
+- **Pros**: Fast, no external dependencies
+- **Cons**: Loses data after restart
 
-#### 2. SqliteSaver (persistência local)
+#### 2. SqliteSaver (local persistence)
 ```python
 from langgraph.checkpoint.sqlite import SqliteSaver
 memory = SqliteSaver.from_conn_string("checkpoints.db")
 ```
-- **Prós**: Persiste entre execuções
-- **Contras**: Apenas local
+- **Pros**: Persists between runs
+- **Cons**: Local only
 
-#### 3. PostgresSaver (produção)
+#### 3. PostgresSaver (production)
 ```python
 from langgraph.checkpoint.postgres import PostgresSaver
 memory = PostgresSaver.from_conn_string("postgresql://...")
 ```
-- **Prós**: Escalável, multi-usuário
-- **Contras**: Requer infraestrutura
+- **Pros**: Scalable, multi-user
+- **Cons**: Requires infrastructure
 
-## Classe Messages (legada, não utilizada)
+## Messages Class (legacy, not used)
 
-A classe `Messages` em `src/core/messages.py` não é utilizada na arquitetura atual, pois:
+The `Messages` class in `src/core/messages.py` is not used because:
 
-1. **LangGraph gerencia estado/mensagens** no grafo via `MessagesPlaceholder` e agregação de mensagens.
-2. **LangChain/LangGraph** já fornecem `AIMessage`, `HumanMessage`, etc.
+1. **LangGraph manages messages**: the framework handles message formats internally
+2. **Redundant**: LangChain/LangGraph provide `BaseMessage`, `HumanMessage`, `AIMessage`, etc.
 
-Se precisar manipular mensagens manualmente no futuro, prefira as classes do LangChain:
+If you need to manipulate messages manually, use the LangChain classes:
 
 ```python
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -139,27 +139,27 @@ messages = [
 ]
 ```
 
-## Arquitetura Moderna
+## Modern Architecture
 
-### Antes (LangChain 0.x)
-- `AgentExecutor` + `create_react_agent` com prompts customizados
-- Sem memória nativa
-- Gerenciamento manual de histórico
+### Before (LangChain 0.x)
+- `AgentExecutor` + `create_react_agent` with custom prompts
+- No native memory
+- Manual history management
 
-### Agora (LangGraph 1.x)
-- Grafo com nós: `agent` (LLM + tools) e `tools` (`ToolNode`)
-- Memória automática via `MemorySaver` (checkpointer no `compile`)
-- Estado e mensagens gerenciados pelo grafo (`MessagesPlaceholder`)
-- Suporte a interrupções e replay
+### Now (LangGraph 1.x)
+- `create_react_agent` from LangGraph with integrated checkpointer
+- Automatic memory via `MemorySaver`
+- State managed by the graph
+- Supports interruptions and replay
 
-## Comandos Permitidos
+## Allowed Commands
 
-Por padrão, o agente pode executar:
+By default, the agent can execute:
 - `ls`, `cd`, `echo`, `cat`, `find`, `grep`, `pwd`, `mkdir`, `wget`, `cp`, `touch`
 
-Edite `src/agent/config.py` para adicionar/remover comandos.
+Edit `src/agent/config.py` to add/remove commands.
 
-## Exemplo de Uso
+## Usage Example
 
 ```
 [INFO] Type 'quit' at any time to exit the agent loop.
@@ -180,13 +180,13 @@ Edite `src/agent/config.py` para adicionar/remover comandos.
 
 ## Troubleshooting
 
-### Erros de versão do LangGraph
-- Certifique-se de que `langgraph>=1.0.2` está instalado
-- Reinstale dependências se necessário: `pip install -r requirements.txt`
+### ImportError: cannot import name 'create_react_agent'
+- Make sure `langgraph>=1.0.2` is installed
+- Correct import: `from langgraph.prebuilt import create_react_agent`
 
-### Memória não persiste entre execuções
-- Use `SqliteSaver` ou `PostgresSaver` em vez de `MemorySaver`
+### Memory does not persist between runs
+- Use `SqliteSaver` or `PostgresSaver` instead of `MemorySaver`
 
-### Agente não lembra de contexto
-- Verifique se está usando o mesmo `thread_id` nas chamadas
-- Confirme que `checkpointer` foi passado ao criar o agente
+### Agent does not remember context
+- Ensure the same `thread_id` is used across calls
+- Confirm the `checkpointer` was provided when creating the agent
