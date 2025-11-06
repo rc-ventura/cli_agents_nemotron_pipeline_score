@@ -1,0 +1,12 @@
+name: cli-nemotron
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - langchain>=0.3.0
+      - langchain-openai>=0.1.8
+      - langgraph>=1.0.2
+      - openai>=1.48.0
+      - python-dotenv>=1.0.1

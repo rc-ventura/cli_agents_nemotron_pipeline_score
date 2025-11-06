@@ -1,0 +1,34 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Logs
+*.log
+
+# IDE / editor settings
+.idea/
+.vscode/
+*.swp
+
+# Environment & secrets
+.env
+.env.*
+
+# Checkpoints / misc
+.DS_Store
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+**/checkpoints.db
